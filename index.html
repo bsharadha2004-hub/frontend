@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Result Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --navy: #0f1e3c;
+        --teal: #0d9488;
+        --teal-light: #14b8a6;
+        --gold: #f59e0b;
+        --cream: #fefce8;
+        --white: #ffffff;
+        --gray-100: #f1f5f9;
+        --gray-200: #e2e8f0;
+        --gray-400: #94a3b8;
+        --gray-600: #475569;
+        --gray-800: #1e293b;
+        --danger: #ef4444;
+        --success: #22c55e;
+      }
+
+      body {
+        font-family: 'DM Sans', sans-serif;
+        background: var(--navy);
+        min-height: 100vh;
+        color: var(--white);
+        overflow-x: hidden;
+      }
+
+      /* Background decoration */
+      body::before {
+        content: '';
+        position: fixed;
+        top: -200px; right: -200px;
+        width: 600px; height: 600px;
+        background: radial-gradient(circle, rgba(13,148,136,0.18) 0%, transparent 70%);
+        pointer-events: none;
+      }
+      body::after {
+        content: '';
+        position: fixed;
+        bottom: -200px; left: -200px;
+        width: 500px; height: 500px;
+        background: radial-gradient(circle, rgba(245,158,11,0.1) 0%, transparent 70%);
+        pointer-events: none;
+      }
+
+      header {
+        text-align: center;
+        padding: 60px 20px 40px;
+        animation: fadeDown 0.7s ease both;
+      }
+
+      .badge {
+        display: inline-block;
+        background: rgba(13,148,136,0.2);
+        border: 1px solid rgba(13,148,136,0.4);
+        color: var(--teal-light);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        padding: 6px 18px;
+        border-radius: 100px;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--white);
+        margin-bottom: 12px;
+      }
+
+      h1 span { color: var(--teal-light); }
+
+      .subtitle {
+        color: var(--gray-400);
+        font-size: 1rem;
+        font-weight: 300;
+        max-width: 420px;
+        margin: 0 auto;
+        line-height: 1.6;
+      }
+
+      .container {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 0 20px 80px;
+      }
+
+      /* Card */
+      .card {
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 20px;
+        padding: 36px 40px;
+        backdrop-filter: blur(12px);
+        animation: fadeUp 0.6s ease both;
+        animation-delay: 0.2s;
+      }
+
+      .card-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.1rem;
+        color: var(--gray-200);
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .card-title::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(255,255,255,0.08);
+      }
+
+      /* Form grid */
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .form-group.full { grid-column: 1 / -1; }
+
+      label {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: var(--gray-400);
+      }
+
+      input, select {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        color: var(--white);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.95rem;
+        padding: 12px 16px;
+        transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+        outline: none;
+        width: 100%;
+      }
+
+      input::placeholder { color: rgba(255,255,255,0.25); }
+
+      select option { background: var(--gray-800); color: var(--white); }
+
+      input:focus, select:focus {
+        border-color: var(--teal);
+        background: rgba(13,148,136,0.08);
+        box-shadow: 0 0 0 3px rgba(13,148,136,0.15);
+      }
+
+      input.error { border-color: var(--danger); }
+
+      .input-hint {
+        font-size: 11px;
+        color: rgba(255,255,255,0.3);
+        margin-top: 2px;
+      }
+
+      /* Range input */
+      .range-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      input[type="range"] {
+        flex: 1;
+        -webkit-appearance: none;
+        background: rgba(255,255,255,0.1);
+        border: none;
+        border-radius: 100px;
+        height: 6px;
+        padding: 0;
+        cursor: pointer;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 18px; height: 18px;
+        background: var(--teal);
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 0 0 3px rgba(13,148,136,0.25);
+        transition: transform 0.15s;
+      }
+
+      input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+      .range-value {
+        min-width: 46px;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--teal-light);
+        background: rgba(13,148,136,0.12);
+        border-radius: 8px;
+        padding: 5px 10px;
+      }
+
+      /* Divider */
+      .divider {
+        height: 1px;
+        background: rgba(255,255,255,0.07);
+        margin: 28px 0;
+      }
+
+      /* Submit button */
+      .btn-submit {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, var(--teal) 0%, #0891b2 100%);
+        border: none;
+        border-radius: 12px;
+        color: var(--white);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.18s, box-shadow 0.18s, opacity 0.18s;
+        letter-spacing: 0.3px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn-submit:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(13,148,136,0.4);
+      }
+
+      .btn-submit:active:not(:disabled) { transform: translateY(0); }
+
+      .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+      .btn-submit .spinner {
+        display: none;
+        width: 18px; height: 18px;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        margin: 0 auto;
+      }
+
+      .btn-submit.loading .btn-text { display: none; }
+      .btn-submit.loading .spinner { display: block; }
+
+      /* Result card */
+      .result-card {
+        margin-top: 24px;
+        border-radius: 16px;
+        padding: 28px 32px;
+        animation: fadeUp 0.5s ease both;
+        display: none;
+      }
+
+      .result-card.success {
+        background: rgba(34,197,94,0.08);
+        border: 1px solid rgba(34,197,94,0.25);
+      }
+
+      .result-card.fail {
+        background: rgba(239,68,68,0.08);
+        border: 1px solid rgba(239,68,68,0.25);
+      }
+
+      .result-card.error {
+        background: rgba(239,68,68,0.06);
+        border: 1px solid rgba(239,68,68,0.2);
+      }
+
+      .result-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+
+      .result-icon {
+        width: 48px; height: 48px;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+      }
+
+      .success .result-icon { background: rgba(34,197,94,0.15); }
+      .fail    .result-icon { background: rgba(239,68,68,0.15); }
+      .error   .result-icon { background: rgba(239,68,68,0.1); }
+
+      .result-label {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        opacity: 0.6;
+        margin-bottom: 4px;
+      }
+
+      .result-value {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      .success .result-value { color: var(--success); }
+      .fail    .result-value { color: var(--danger); }
+      .error   .result-value { color: var(--danger); }
+
+      /* Result grid */
+      .result-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 14px;
+        margin-top: 10px;
+      }
+
+      .result-metric {
+        background: rgba(255,255,255,0.04);
+        border-radius: 10px;
+        padding: 14px 16px;
+        text-align: center;
+      }
+
+      .metric-label {
+        font-size: 11px;
+        color: var(--gray-400);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 6px;
+      }
+
+      .metric-value {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--white);
+      }
+
+      .metric-value.highlight { color: var(--teal-light); }
+
+      /* Progress bar */
+      .progress-bar-bg {
+        background: rgba(255,255,255,0.07);
+        border-radius: 100px;
+        height: 8px;
+        margin-top: 16px;
+        overflow: hidden;
+      }
+
+      .progress-bar-fill {
+        height: 100%;
+        border-radius: 100px;
+        background: linear-gradient(90deg, var(--teal), #0891b2);
+        width: 0%;
+        transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      .progress-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--gray-400);
+        margin-top: 6px;
+      }
+
+      /* Raw JSON toggle */
+      .raw-toggle {
+        margin-top: 14px;
+        font-size: 12px;
+        color: var(--teal-light);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: none;
+        border: none;
+        padding: 4px 0;
+        font-family: inherit;
+        opacity: 0.8;
+        transition: opacity 0.15s;
+      }
+
+      .raw-toggle:hover { opacity: 1; }
+
+      .raw-json {
+        display: none;
+        margin-top: 10px;
+        background: rgba(0,0,0,0.3);
+        border-radius: 10px;
+        padding: 14px;
+        font-family: 'Courier New', monospace;
+        font-size: 12px;
+        color: var(--gray-400);
+        white-space: pre-wrap;
+        word-break: break-all;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+
+      /* Animations */
+      @keyframes fadeDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      /* Footer */
+      footer {
+        text-align: center;
+        color: rgba(255,255,255,0.2);
+        font-size: 12px;
+        padding-bottom: 30px;
+      }
+
+      /* Responsive */
+      @media (max-width: 500px) {
+        .card { padding: 24px 20px; }
+        .form-grid { grid-template-columns: 1fr; }
+        .form-group.full { grid-column: 1; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header>
+      <div class="badge">AI-Powered</div>
+      <h1>Student Result <span>Predictor</span></h1>
+      <p class="subtitle">Enter student details below to instantly predict academic performance using our machine learning model.</p>
+    </header>
+
+    <div class="container">
+
+      <div class="card">
+        <div class="card-title">Student Information</div>
+
+        <form id="predictForm" novalidate>
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="student_name">Student Name</label>
+              <input type="text" id="student_name" name="student_name" placeholder="e.g. Arjun Kumar" />
+            </div>
+
+            <div class="form-group">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender">
+                <option value="">— Select —</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="age">Age</label>
+              <input type="number" id="age" name="age" placeholder="e.g. 17" min="5" max="30" />
+            </div>
+
+            <div class="form-group">
+              <label for="grade">Grade / Class</label>
+              <input type="text" id="grade" name="grade" placeholder="e.g. 10th, 12th" />
+            </div>
+
+            <div class="form-group full">
+              <label for="attendance">Attendance (%)</label>
+              <div class="range-wrapper">
+                <input type="range" id="attendance" name="attendance" min="0" max="100" value="75" oninput="document.getElementById('attendanceVal').textContent = this.value + '%'" />
+                <span class="range-value" id="attendanceVal">75%</span>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="divider"></div>
+          <div class="card-title">Academic Scores</div>
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="math_score">Mathematics</label>
+              <input type="number" id="math_score" name="math_score" placeholder="0 – 100" min="0" max="100" />
+            </div>
+
+            <div class="form-group">
+              <label for="science_score">Science</label>
+              <input type="number" id="science_score" name="science_score" placeholder="0 – 100" min="0" max="100" />
+            </div>
+
+            <div class="form-group">
+              <label for="english_score">English</label>
+              <input type="number" id="english_score" name="english_score" placeholder="0 – 100" min="0" max="100" />
+            </div>
+
+            <div class="form-group">
+              <label for="social_score">Social Studies</label>
+              <input type="number" id="social_score" name="social_score" placeholder="0 – 100" min="0" max="100" />
+            </div>
+
+            <div class="form-group full">
+              <label for="study_hours">Study Hours / Day</label>
+              <div class="range-wrapper">
+                <input type="range" id="study_hours" name="study_hours" min="0" max="16" value="4" step="0.5" oninput="document.getElementById('studyVal').textContent = this.value + ' hr'" />
+                <span class="range-value" id="studyVal">4 hr</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="extracurricular">Extracurricular</label>
+              <select id="extracurricular" name="extracurricular">
+                <option value="">— Select —</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="parental_education">Parental Education</label>
+              <select id="parental_education" name="parental_education">
+                <option value="">— Select —</option>
+                <option value="none">None</option>
+                <option value="high_school">High School</option>
+                <option value="graduate">Graduate</option>
+                <option value="postgraduate">Postgraduate</option>
+              </select>
+            </div>
+
+          </div>
+
+          <div class="divider"></div>
+
+          <button type="submit" class="btn-submit" id="submitBtn">
+            <span class="btn-text">🔍 Predict Result</span>
+            <div class="spinner"></div>
+          </button>
+        </form>
+
+        <!-- Result -->
+        <div class="result-card" id="resultCard">
+          <div class="result-header">
+            <div class="result-icon" id="resultIcon"></div>
+            <div>
+              <div class="result-label">Prediction Result</div>
+              <div class="result-value" id="resultValue">—</div>
+            </div>
+          </div>
+
+          <div class="result-grid" id="resultGrid"></div>
+
+          <div class="progress-bar-bg" id="progressWrap" style="display:none">
+            <div class="progress-bar-fill" id="progressBar"></div>
+          </div>
+          <div class="progress-label" id="progressLabel" style="display:none">
+            <span>Score</span><span id="progressPct">—</span>
+          </div>
+
+          <button class="raw-toggle" onclick="toggleRaw()">⬡ View raw response</button>
+          <pre class="raw-json" id="rawJson"></pre>
+        </div>
+
+      </div>
+    </div>
+
+    <footer>Student Result Predictor &nbsp;·&nbsp; Powered by Machine Learning</footer>
+
+    <script>
+      // ─── CONFIG ──────────────────────────────────────────────
+      const API_URL = " https://backend-for-the-project-3.onrender.com";           // ← Replace with your Render URL
+      const ENDPOINT = `${API_URL}/predict`;
+      // ─────────────────────────────────────────────────────────
+
+      const form = document.getElementById('predictForm');
+      const submitBtn = document.getElementById('submitBtn');
+      const resultCard = document.getElementById('resultCard');
+      const resultValue = document.getElementById('resultValue');
+      const resultIcon  = document.getElementById('resultIcon');
+      const resultGrid  = document.getElementById('resultGrid');
+      const rawJsonEl   = document.getElementById('rawJson');
+      let rawVisible = false;
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Gather form data
+        const data = {};
+        new FormData(form).forEach((v, k) => {
+          // try to coerce numbers
+          data[k] = isNaN(v) || v === '' ? v : parseFloat(v);
+        });
+
+        // Add range values explicitly (ranges don't always serialize)
+        data.attendance   = parseFloat(document.getElementById('attendance').value);
+        data.study_hours  = parseFloat(document.getElementById('study_hours').value);
+
+        // Remove empty student_name if blank
+        if (data.student_name === '') delete data.student_name;
+
+        setLoading(true);
+        hideResult();
+
+        try {
+          const res = await fetch(ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+
+          const json = await res.json();
+
+          if (!res.ok) throw new Error(json.detail || json.message || `HTTP ${res.status}`);
+
+          showResult(json, data.student_name || 'Student');
+        } catch (err) {
+          showError(err.message);
+        } finally {
+          setLoading(false);
+        }
+      });
+
+      function setLoading(on) {
+        submitBtn.disabled = on;
+        submitBtn.classList.toggle('loading', on);
+      }
+
+      function hideResult() {
+        resultCard.style.display = 'none';
+        resultCard.className = 'result-card';
+      }
+
+      function showResult(json, name) {
+        rawJsonEl.textContent = JSON.stringify(json, null, 2);
+        rawVisible = false;
+        rawJsonEl.style.display = 'none';
+
+        // Try to detect pass/fail and score from common response shapes
+        const prediction = json.prediction ?? json.result ?? json.status ?? json.grade ?? null;
+        const confidence = json.confidence ?? json.probability ?? json.score ?? json.percentage ?? null;
+        const passed = typeof prediction === 'string'
+          ? /pass|good|excellent|high|A|B/i.test(prediction)
+          : typeof prediction === 'number' ? prediction >= 50 : true;
+
+        resultCard.classList.add(passed ? 'success' : 'fail');
+        resultIcon.textContent  = passed ? '🎓' : '📉';
+        resultValue.textContent = prediction !== null ? String(prediction) : (passed ? 'Pass' : 'Fail');
+
+        // Build metric tiles from known numeric fields
+        const skip = new Set(['prediction','result','status','grade']);
+        const metrics = Object.entries(json)
+          .filter(([k, v]) => !skip.has(k) && typeof v === 'number')
+          .slice(0, 4);
+
+        resultGrid.innerHTML = metrics.map(([k, v]) => `
+          <div class="result-metric">
+            <div class="metric-label">${formatKey(k)}</div>
+            <div class="metric-value highlight">${typeof v === 'number' && v <= 1 ? (v*100).toFixed(1)+'%' : v}</div>
+          </div>
+        `).join('');
+
+        // Progress bar for confidence / score
+        if (confidence !== null) {
+          const pct = confidence <= 1 ? confidence * 100 : confidence;
+          document.getElementById('progressWrap').style.display = 'block';
+          document.getElementById('progressLabel').style.display = 'flex';
+          document.getElementById('progressPct').textContent = pct.toFixed(1) + '%';
+          setTimeout(() => {
+            document.getElementById('progressBar').style.width = pct + '%';
+          }, 50);
+        } else {
+          document.getElementById('progressWrap').style.display = 'none';
+          document.getElementById('progressLabel').style.display = 'none';
+        }
+
+        resultCard.style.display = 'block';
+      }
+
+      function showError(msg) {
+        rawJsonEl.textContent = msg;
+        rawVisible = false;
+        rawJsonEl.style.display = 'none';
+        resultCard.classList.add('error');
+        resultIcon.textContent = '⚠️';
+        resultValue.textContent = 'Request Failed';
+        resultGrid.innerHTML = `<p style="font-size:13px;color:var(--gray-400);grid-column:1/-1">${msg}</p>`;
+        document.getElementById('progressWrap').style.display = 'none';
+        document.getElementById('progressLabel').style.display = 'none';
+        resultCard.style.display = 'block';
+      }
+
+      function toggleRaw() {
+        rawVisible = !rawVisible;
+        rawJsonEl.style.display = rawVisible ? 'block' : 'none';
+      }
+
+      function formatKey(k) {
+        return k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      }
+    </script>
+  </body>
+</html>
